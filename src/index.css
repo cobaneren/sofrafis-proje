@@ -1,0 +1,536 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * SofraFiş — Open Culinary Ledger Design System (2026)
+ *
+ * Philosophy:
+ * - Gallery-open canvas (#FBFBF9 light / #000000 OLED dark) with zero box soup
+ * - Grouping through proximity, tonal shifts, and typographic contrast
+ * - Display voice: Bricolage Grotesque (full Turkish latin-ext glyphs)
+ * - Body & aligned UI metrics: Plus Jakarta Sans (tabular-nums)
+ * - Receipt & unit price mono: JetBrains Mono
+ * - Single-layer translucency STRICTLY on the centered bottom island bar
+ * - Strictly GPU-composited motion (transform, opacity) + reduced-motion parity
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Core Spatial Surfaces */
+  --bg-canvas: #FBFBF9;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-well: #F2F2EE;
+  --bg-pressed: #E8E8E3;
+  --bg-tonal: #F5F5F1;
+  --separator: rgba(20, 20, 22, 0.08);
+  --separator-strong: rgba(20, 20, 22, 0.16);
+
+  /* Ink Hierarchy (WCAG 2.2 AA+) */
+  --text-primary: #141416;
+  --text-secondary: #595960;
+  --text-tertiary: #76767D;
+
+  /* Energetic High-Contrast Semantic Hues (Zero neon glare) */
+  --accent: #0066FF;
+  --accent-text: #0057D9;
+  --accent-soft: rgba(0, 102, 255, 0.10);
+  --accent-on: #FFFFFF;
+
+  --color-protein: #E53935;
+  --color-protein-text: #C62828;
+  --color-protein-soft: rgba(229, 57, 53, 0.10);
+
+  --color-carb: #EA7C00;
+  --color-carb-text: #B85800;
+  --color-carb-soft: rgba(234, 124, 0, 0.12);
+
+  --color-fat: #EAB308;
+  --color-fat-text: #8A6100;
+  --color-fat-soft: rgba(234, 179, 8, 0.16);
+
+  --color-budget: #16A34A;
+  --color-budget-text: #15803D;
+  --color-budget-soft: rgba(22, 163, 74, 0.10);
+
+  --color-water: #0084E8;
+  --color-water-soft: rgba(0, 132, 232, 0.09);
+  --color-calorie: #0066FF;
+  --color-calorie-end: #0084E8;
+  --color-error: #C62828;
+  --color-error-soft: rgba(198, 40, 40, 0.09);
+
+  /* Single-layer Floating Island Bar */
+  --nav-glass-bg: rgba(255, 255, 255, 0.86);
+  --nav-glass-border: rgba(20, 20, 22, 0.09);
+  --edge-fade-rgb: 251, 251, 249;
+
+  /* Inverted Dynamic Toast */
+  --toast-bg: #141416;
+  --toast-fg: #FFFFFF;
+  --toast-fg-muted: rgba(255, 255, 255, 0.68);
+  --toast-accent: #60A5FA;
+
+  /* Compatible Semantic Aliases for Secondary Screens */
+  --bg-surface: var(--bg-card);
+  --bg-surface-2: var(--bg-well);
+  --bg-subtle: var(--bg-well);
+  --bg-receipt: #FFFFFF;
+  --glass-sheet-bg: var(--bg-elevated);
+  --border-line: var(--separator);
+  --surface-border: var(--separator);
+  --border-subtle: var(--separator);
+  --border-strong: var(--separator-strong);
+  --input-inset: none;
+  --cobalt: var(--color-budget);
+  --cobalt-soft: var(--color-budget-soft);
+  --instrument-track: var(--bg-well);
+  --instrument-tab-bg: var(--bg-well);
+  --instrument-tab-active: #FFFFFF;
+  --segment-thumb-bg: #FFFFFF;
+  --segment-thumb-shadow: 0 1px 3px rgba(20, 20, 22, 0.08);
+  --color-kiler: var(--color-budget-text);
+  --color-kiler-soft: var(--color-budget-soft);
+  --color-plan: var(--accent-text);
+  --color-plan-soft: var(--accent-soft);
+  --color-raporlar: var(--color-protein-text);
+  --color-raporlar-soft: var(--color-protein-soft);
+  --color-gold: var(--color-fat-text);
+  --coach-deficit: var(--color-carb-text);
+  --coach-excess: var(--color-error);
+  --coach-positive: var(--color-budget-text);
+  --coach-safety: var(--color-error);
+  --card-shadow: 0 1px 2px rgba(20, 20, 22, 0.03), 0 8px 24px rgba(20, 20, 22, 0.03);
+  --nav-shadow: 0 12px 32px rgba(20, 20, 22, 0.11), 0 1px 3px rgba(20, 20, 22, 0.05);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.dark,
+.dark {
+  color-scheme: dark;
+
+  /* Pure OLED Spatial Surfaces */
+  --bg-canvas: #000000;
+  --bg-card: #121214;
+  --bg-elevated: #18181B;
+  --bg-well: #1F1F23;
+  --bg-pressed: #2C2C31;
+  --bg-tonal: #141417;
+  --separator: rgba(255, 255, 255, 0.08);
+  --separator-strong: rgba(255, 255, 255, 0.16);
+
+  /* Crisp Dark Ink Hierarchy */
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-tertiary: #7C7C85;
+
+  /* Balanced High-Contrast Hues for OLED */
+  --accent: #2B82FF;
+  --accent-text: #5EA2FF;
+  --accent-soft: rgba(43, 130, 255, 0.16);
+  --accent-on: #FFFFFF;
+
+  --color-protein: #FF5252;
+  --color-protein-text: #FF7070;
+  --color-protein-soft: rgba(255, 82, 82, 0.14);
+
+  --color-carb: #FF9F0A;
+  --color-carb-text: #FFB340;
+  --color-carb-soft: rgba(255, 159, 10, 0.14);
+
+  --color-fat: #FFD60A;
+  --color-fat-text: #FFE047;
+  --color-fat-soft: rgba(255, 214, 10, 0.14);
+
+  --color-budget: #30D158;
+  --color-budget-text: #4CE070;
+  --color-budget-soft: rgba(48, 209, 88, 0.14);
+
+  --color-water: #38BDF8;
+  --color-water-soft: rgba(56, 189, 248, 0.12);
+  --color-calorie: #2B82FF;
+  --color-calorie-end: #38BDF8;
+  --color-error: #FF5252;
+  --color-error-soft: rgba(255, 82, 82, 0.14);
+
+  /* Single-layer Floating Island Bar */
+  --nav-glass-bg: rgba(22, 22, 25, 0.86);
+  --nav-glass-border: rgba(255, 255, 255, 0.11);
+  --edge-fade-rgb: 0, 0, 0;
+
+  /* Inverted Dynamic Toast */
+  --toast-bg: #F5F5F7;
+  --toast-fg: #141416;
+  --toast-fg-muted: rgba(20, 20, 22, 0.62);
+  --toast-accent: #0057D9;
+
+  /* Compatible Semantic Aliases for Secondary Screens */
+  --bg-surface: var(--bg-card);
+  --bg-surface-2: var(--bg-well);
+  --bg-subtle: var(--bg-well);
+  --bg-receipt: #121214;
+  --glass-sheet-bg: var(--bg-elevated);
+  --border-line: var(--separator);
+  --surface-border: var(--separator);
+  --border-subtle: var(--separator);
+  --border-strong: var(--separator-strong);
+  --input-inset: none;
+  --cobalt: var(--color-budget);
+  --cobalt-soft: var(--color-budget-soft);
+  --instrument-track: var(--bg-well);
+  --instrument-tab-bg: var(--bg-well);
+  --instrument-tab-active: #2B2B30;
+  --segment-thumb-bg: #2B2B30;
+  --segment-thumb-shadow: none;
+  --color-kiler: var(--color-budget-text);
+  --color-kiler-soft: var(--color-budget-soft);
+  --color-plan: var(--accent-text);
+  --color-plan-soft: var(--accent-soft);
+  --color-raporlar: var(--color-protein-text);
+  --color-raporlar-soft: var(--color-protein-soft);
+  --color-gold: var(--color-fat-text);
+  --coach-deficit: var(--color-carb-text);
+  --coach-excess: var(--color-error);
+  --coach-positive: var(--color-budget-text);
+  --coach-safety: var(--color-error);
+  --card-shadow: none;
+  --nav-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-card: var(--bg-card);
+  --color-elevated: var(--bg-elevated);
+  --color-well: var(--bg-well);
+  --color-pressed: var(--bg-pressed);
+  --color-separator: var(--separator);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-protein: var(--color-protein);
+  --color-carb: var(--color-carb);
+  --color-fat: var(--color-fat);
+  --color-budget: var(--color-budget);
+  --color-water: var(--color-water);
+  --color-error: var(--color-error);
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    margin: 0;
+    position: relative;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 400;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 16px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+.font-display {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.font-mono-receipt {
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial Type Cadence */
+.text-large-title {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.text-section-title,
+.ios-section-header {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.detail-section-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* Soft Tonal Containment — Used sparingly on secondary screens & true data groups */
+.ios-card,
+.surface-card,
+.surface-group,
+.surface-bento,
+.surface-instrument {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
+  border: 0.5px solid rgba(20, 20, 22, 0.055);
+}
+
+.dark .ios-card,
+.dark .surface-card,
+.dark .surface-group,
+.dark .surface-bento,
+.dark .surface-instrument {
+  box-shadow: none;
+  border: 0.5px solid rgba(255, 255, 255, 0.075);
+}
+
+.ios-card-22 {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+  border: 0.5px solid rgba(20, 20, 22, 0.055);
+}
+
+.dark .ios-card-22 {
+  box-shadow: none;
+  border: 0.5px solid rgba(255, 255, 255, 0.075);
+}
+
+.surface-well {
+  background-color: var(--bg-well);
+}
+
+.surface-receipt {
+  background-color: var(--bg-receipt);
+  border: 0.5px solid var(--separator);
+}
+
+/* ============================================================================
+ * SINGLE-LAYER TRANSLUCENCY — STRICTLY FOR THE CENTERED ISLAND NAVIGATION BAR
+ * ============================================================================ */
+.nav-glass-pill {
+  background: var(--nav-glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 0.5px solid var(--nav-glass-border);
+  box-shadow: var(--nav-shadow);
+}
+
+.nav-bottom-fade {
+  background: linear-gradient(
+    to top,
+    var(--bg-canvas) 0%,
+    rgba(var(--edge-fade-rgb), 0.85) 45%,
+    transparent 100%
+  );
+}
+
+/* ============================================================================
+ * OPAQUE CONTROLS & INVERTED TOAST (Zero nested blur)
+ * ============================================================================ */
+.glass-liquid-btn {
+  background-color: var(--bg-card);
+  border: 0.5px solid var(--separator-strong);
+  color: var(--text-primary);
+}
+
+.glass-pill-input,
+.surface-glass-pill {
+  background-color: var(--bg-card);
+  border: 0.5px solid var(--separator-strong);
+  transition: border-color 150ms var(--ease-out);
+}
+
+.glass-pill-input:focus-within,
+.surface-glass-pill:focus-within {
+  border-color: var(--accent);
+}
+
+.glass-segmented {
+  border-radius: 16px;
+  padding: 4px;
+  background-color: var(--bg-well);
+}
+
+.glass-toast {
+  background-color: var(--toast-bg);
+  color: var(--toast-fg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.liquid-glass {
+  background-color: var(--bg-card);
+  border: 0.5px solid var(--separator);
+}
+
+.liquid-glass-clear {
+  background-color: rgba(16, 16, 18, 0.82);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.btn-primary-ios {
+  background-color: var(--accent);
+  color: var(--accent-on);
+  transition: transform 100ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+
+.btn-primary-ios:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.btn-primary-ios:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary-ios:disabled {
+  background-color: var(--bg-well);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.btn-secondary-ios {
+  background-color: var(--bg-well);
+  color: var(--text-primary);
+  transition: transform 100ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.btn-secondary-ios:active:not(:disabled) {
+  transform: scale(0.97);
+  background-color: var(--bg-pressed);
+}
+
+.btn-dock-glass-blue {
+  background-color: var(--accent);
+  color: #FFFFFF;
+  transition: transform 100ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+
+.btn-dock-glass-blue:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pressable,
+.glass-interactive {
+  transition:
+    transform 100ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+
+.pressable:active:not(:disabled),
+.glass-interactive:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Optical Hairlines */
+.inset-divider {
+  height: 0.5px;
+  background-color: var(--separator);
+  margin-left: 16px;
+}
+
+.inset-divider-full {
+  height: 0.5px;
+  background-color: var(--separator);
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+/* Receipt Helpers */
+.receipt-leader {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted var(--separator-strong);
+  margin: 0 8px 4px;
+  min-width: 14px;
+}
+
+.receipt-perforation {
+  position: relative;
+  border-top: 1px dashed var(--separator-strong);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.skeleton-block {
+  background-color: var(--bg-well);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active:not(:disabled),
+  .pressable:active:not(:disabled),
+  .glass-interactive:active:not(:disabled) {
+    transform: none !important;
+  }
+}

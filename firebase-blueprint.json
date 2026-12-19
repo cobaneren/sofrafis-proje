@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private per-user profile, theme, haptic/sound/time preferences, and app configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who owns this account."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified email address of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "Selected UI theme mode."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Whether haptic vibration feedback is enabled."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether subtle UI sound effects are enabled."
+        },
+        "timeFormat": {
+          "type": "string",
+          "enum": ["24h", "12h"],
+          "description": "Preferred clock format."
+        },
+        "timeZone": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "description": "Preferred IANA time zone identifier."
+        },
+        "coachMode": {
+          "type": "string",
+          "enum": ["all", "important", "off"],
+          "description": "Coach notification verbosity mode."
+        },
+        "isDemoActive": {
+          "type": "boolean",
+          "description": "Whether demo seed data is currently active."
+        },
+        "profile": {
+          "type": "object",
+          "description": "User nutrition profile, body metrics, budget, and goals."
+        },
+        "fasting": {
+          "type": "object",
+          "description": "Optional intermittent fasting configuration and timer state."
+        },
+        "overviewCards": {
+          "type": "array",
+          "description": "Bounded list of overview card visibility and order settings (max 20)."
+        },
+        "recipeFolders": {
+          "type": "array",
+          "description": "Bounded list of custom recipe folder names (max 30)."
+        },
+        "approvedTargetOverride": {
+          "type": "object",
+          "description": "Optional weekly approved nutrition target override or null."
+        },
+        "dismissedSuggestionWeekKey": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional week key where suggestion was dismissed."
+        },
+        "lastActiveAt": {
+          "type": "number",
+          "description": "Epoch milliseconds when the user was last active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "theme",
+        "hapticsEnabled",
+        "soundEnabled",
+        "timeFormat",
+        "timeZone",
+        "coachMode",
+        "isDemoActive",
+        "profile",
+        "fasting",
+        "overviewCards",
+        "recipeFolders",
+        "lastActiveAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserDataBucket": {
+      "title": "UserDataBucket",
+      "description": "Private per-user synced domain bucket storing meals, workouts, expenses, pantry, shopping, calendar, water, weights, notes, recipes, or chef threads.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the bucket owner."
+        },
+        "bucket": {
+          "type": "string",
+          "enum": [
+            "meals",
+            "workouts",
+            "expenses",
+            "pantry",
+            "shopping",
+            "calendar",
+            "water",
+            "weights",
+            "notes",
+            "recipes",
+            "chef"
+          ],
+          "description": "Logical domain bucket identifier matching document ID."
+        },
+        "entries": {
+          "type": "array",
+          "description": "Bounded array of domain records for list buckets (max 500)."
+        },
+        "records": {
+          "type": "object",
+          "description": "Map payload for key-value buckets such as water logs or daily notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "bucket", "createdAt", "updatedAt"]
+    },
+    "AiAllowlistEntry": {
+      "title": "AiAllowlistEntry",
+      "description": "Owner-managed email allowlist controlling which verified Google accounts can use SofraFiş AI endpoints.",
+      "type": "object",
+      "properties": {
+        "emailHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex digest of normalized lowercase email matching document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Normalized lowercase email address approved for AI access."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional owner note identifying the approved person."
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner who granted AI access."
+        },
+        "addedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified owner email address (erncobn@gmail.com)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "emailHash",
+        "email",
+        "addedByUid",
+        "addedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private per-user account document containing profile, preferences (haptics, sound, time), and app configuration."
+    },
+    "/users/{userId}/buckets/{bucketId}": {
+      "schema": { "$ref": "#/entities/UserDataBucket" },
+      "description": "Private per-user domain data buckets (meals, workouts, expenses, pantry, shopping, calendar, water, weights, notes, recipes, chef)."
+    },
+    "/ai_allowlist/{emailHash}": {
+      "schema": { "$ref": "#/entities/AiAllowlistEntry" },
+      "description": "Owner-managed AI access allowlist keyed by SHA-256 hex hash of normalized email."
+    }
+  }
+}

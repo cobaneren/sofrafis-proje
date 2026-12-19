@@ -1,0 +1,319 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAiOwner() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'erncobn@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSha256Hex(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBucketName(bucket) {
+      return bucket in [
+        'meals',
+        'workouts',
+        'expenses',
+        'pantry',
+        'shopping',
+        'calendar',
+        'water',
+        'weights',
+        'notes',
+        'recipes',
+        'chef'
+      ];
+    }
+
+    // Pillar 2: Validation Blueprint for UserAccount (used on BOTH create & update)
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'theme',
+        'hapticsEnabled',
+        'soundEnabled',
+        'timeFormat',
+        'timeZone',
+        'coachMode',
+        'isDemoActive',
+        'profile',
+        'fasting',
+        'overviewCards',
+        'recipeFolders',
+        'lastActiveAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'email',
+        'displayName',
+        'theme',
+        'hapticsEnabled',
+        'soundEnabled',
+        'timeFormat',
+        'timeZone',
+        'coachMode',
+        'isDemoActive',
+        'profile',
+        'fasting',
+        'overviewCards',
+        'recipeFolders',
+        'approvedTargetOverride',
+        'dismissedSuggestionWeekKey',
+        'lastActiveAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 254))
+      && (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 120))
+      && data.theme is string && data.theme.size() <= 16 && data.theme in ['dark', 'light']
+      && data.hapticsEnabled is bool
+      && data.soundEnabled is bool
+      && data.timeFormat is string && data.timeFormat.size() <= 8 && data.timeFormat in ['24h', '12h']
+      && data.timeZone is string && data.timeZone.size() >= 2 && data.timeZone.size() <= 64
+      && data.coachMode is string && data.coachMode.size() <= 16 && data.coachMode in ['all', 'important', 'off']
+      && data.isDemoActive is bool
+      && data.profile is map
+      && data.fasting is map
+      && data.overviewCards is list && data.overviewCards.size() <= 20
+      && (data.overviewCards.size() == 0 || data.overviewCards[0] is map)
+      && data.recipeFolders is list && data.recipeFolders.size() <= 30
+      && (data.recipeFolders.size() == 0 || (data.recipeFolders[0] is string && data.recipeFolders[0].size() <= 64))
+      && (!('approvedTargetOverride' in data) || data.approvedTargetOverride == null || data.approvedTargetOverride is map)
+      && (!('dismissedSuggestionWeekKey' in data) || data.dismissedSuggestionWeekKey == null || (data.dismissedSuggestionWeekKey is string && data.dismissedSuggestionWeekKey.size() <= 32))
+      && data.lastActiveAt is number
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for UserDataBucket (used on BOTH create & update)
+    function isValidUserDataBucket(data, userId, bucketId) {
+      return data.keys().hasAll(['ownerId', 'bucket', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['ownerId', 'bucket', 'entries', 'records', 'createdAt', 'updatedAt'])
+      && data.ownerId is string
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && data.bucket is string
+      && data.bucket.size() <= 32
+      && isValidBucketName(data.bucket)
+      && data.bucket == bucketId
+      && (!('entries' in data) || (data.entries is list && data.entries.size() <= 500 && (data.entries.size() == 0 || data.entries[0] is map)))
+      && (!('records' in data) || data.records is map)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for AiAllowlistEntry (used on BOTH create & update)
+    function isValidAiAllowlistEntry(data, emailHash) {
+      return data.keys().hasAll([
+        'emailHash',
+        'email',
+        'addedByUid',
+        'addedByEmail',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'emailHash',
+        'email',
+        'note',
+        'addedByUid',
+        'addedByEmail',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidSha256Hex(emailHash)
+      && isValidSha256Hex(data.emailHash)
+      && data.emailHash == emailHash
+      && data.email is string
+      && data.email.size() >= 3
+      && data.email.size() <= 254
+      && data.email == data.email.lower()
+      && (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 80))
+      && isValidId(data.addedByUid)
+      && data.addedByUid == request.auth.uid
+      && data.addedByEmail is string
+      && data.addedByEmail.size() <= 254
+      && data.addedByEmail == 'erncobn@gmail.com'
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Owner-Managed AI Access Allowlist
+    match /ai_allowlist/{emailHash} {
+      allow get: if isValidSha256Hex(emailHash) && (
+        isAiOwner() ||
+        (
+          isVerifiedUser()
+          && request.auth.token.email is string
+          && existing().email is string
+          && existing().email == request.auth.token.email.lower()
+        )
+      );
+
+      allow list: if isAiOwner() && resource.data.addedByEmail == 'erncobn@gmail.com';
+
+      allow create: if isAiOwner()
+        && isValidSha256Hex(emailHash)
+        && isValidAiAllowlistEntry(incoming(), emailHash)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAiOwner()
+        && isValidSha256Hex(emailHash)
+        && isValidAiAllowlistEntry(incoming(), emailHash)
+        && incoming().emailHash == existing().emailHash
+        && incoming().email == existing().email
+        && incoming().addedByUid == existing().addedByUid
+        && incoming().addedByEmail == existing().addedByEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+
+      allow delete: if isAiOwner() && isValidSha256Hex(emailHash);
+    }
+
+    // Private User Account & Preferences
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update preferences & device feedback (theme, haptics, sound, time, coachMode)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'theme',
+            'hapticsEnabled',
+            'soundEnabled',
+            'timeFormat',
+            'timeZone',
+            'coachMode',
+            'lastActiveAt',
+            'updatedAt'
+          ])
+          ||
+          // Action 2: Full account profile & app configuration sync
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'email',
+            'displayName',
+            'theme',
+            'hapticsEnabled',
+            'soundEnabled',
+            'timeFormat',
+            'timeZone',
+            'coachMode',
+            'isDemoActive',
+            'profile',
+            'fasting',
+            'overviewCards',
+            'recipeFolders',
+            'approvedTargetOverride',
+            'dismissedSuggestionWeekKey',
+            'lastActiveAt',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      // Master Gate: Private Per-User Domain Data Buckets
+      match /buckets/{bucketId} {
+        allow get: if isValidId(userId)
+          && isValidId(bucketId)
+          && isValidBucketName(bucketId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(bucketId)
+          && isValidBucketName(bucketId)
+          && isOwner(userId)
+          && isValidUserDataBucket(incoming(), userId, bucketId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(bucketId)
+          && isValidBucketName(bucketId)
+          && isOwner(userId)
+          && isValidUserDataBucket(incoming(), userId, bucketId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().bucket == existing().bucket
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            // Action: Sync bucket entries and/or records
+            incoming().diff(existing()).affectedKeys().hasOnly(['entries', 'records', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['entries', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['records', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(bucketId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}

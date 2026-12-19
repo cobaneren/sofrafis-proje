@@ -1,0 +1,8 @@
+{
+  "name": "SofraFiş",
+  "description": "Türk mutfağı ve market alışverişi odaklı beslenme, kiler ve mutfak bütçesi takip uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
