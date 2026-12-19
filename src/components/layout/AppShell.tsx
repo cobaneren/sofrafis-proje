@@ -227,7 +227,7 @@ export function AppShell({
             layoutId={reducedMotion ? undefined : 'island-active-pill'}
             transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
             aria-hidden="true"
-            className="absolute inset-x-0.5 inset-y-0.5 rounded-full bg-[var(--bg-well)] dark:bg-white/[0.11]"
+            className="nav-active-pill absolute inset-x-0.5 inset-y-0.5 rounded-full"
           />
         ) : null}
         <Icon
@@ -249,6 +249,8 @@ export function AppShell({
       } flex flex-col lg:flex-row bg-[var(--bg-canvas)] text-[var(--text-primary)]`}
       style={fullHeight && viewportHeightPx ? { height: `${viewportHeightPx}px` } : undefined}
     >
+      {/* Ambient pastel aurora behind translucent glass */}
+      <div className="ambient-field" aria-hidden="true" />
       {/* Desktop Open Editorial Rail (lg+) */}
       <aside
         aria-label="Ana menü"
@@ -293,7 +295,7 @@ export function AppShell({
           type="button"
           data-testid="desktop-quick-add"
           onClick={handleQuickAdd}
-          className="focus-ring mt-4 w-full min-h-[46px] px-4 rounded-full bg-[var(--accent)] text-white flex items-center justify-center gap-2 text-[14px] font-semibold cursor-pointer active:scale-[0.97] transition-transform duration-100"
+          className="focus-ring jelly-primary mt-4 w-full min-h-[46px] px-4 rounded-full flex items-center justify-center gap-2 text-[14px] font-semibold cursor-pointer active:scale-[0.96]"
         >
           <Plus className="w-[18px] h-[18px]" strokeWidth={2.4} aria-hidden="true" />
           <span>Yeni kayıt</span>
@@ -423,7 +425,7 @@ export function AppShell({
               data-testid="dock-quick-add"
               onClick={handleQuickAdd}
               aria-label="Hızlı ekle"
-              className="focus-ring w-[48px] h-[48px] mx-1 shrink-0 rounded-full bg-[var(--accent)] text-white shadow-[0_6px_18px_rgba(0,102,255,0.30)] flex items-center justify-center cursor-pointer active:scale-[0.92] transition-transform duration-100"
+              className="btn-dock-glass-blue focus-ring relative z-10 w-[48px] h-[48px] mx-1 shrink-0 rounded-full flex items-center justify-center cursor-pointer"
             >
               <Plus className="w-[23px] h-[23px]" strokeWidth={2.5} aria-hidden="true" />
             </button>

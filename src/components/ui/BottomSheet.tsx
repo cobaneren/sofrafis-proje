@@ -260,7 +260,7 @@ export function BottomSheet({
         dragMomentum={false}
         onDragStart={stopActiveAnim}
         onDragEnd={handleDragEnd}
-        className="relative z-10 w-full max-w-[520px] max-h-[90dvh] flex flex-col rounded-t-[30px] lg:rounded-[28px] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_-16px_48px_rgba(0,0,0,0.22)] border-t-[0.5px] border-[var(--separator)] lg:border-[0.5px] overflow-hidden will-change-transform"
+        className="relative z-10 w-full max-w-[520px] max-h-[90dvh] flex flex-col rounded-t-[30px] lg:rounded-[28px] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[0_-16px_48px_rgba(0,0,0,0.22)] border-t-[0.5px] border-[rgba(255,255,255,0.6)] dark:border-[rgba(255,255,255,0.09)] lg:border-[0.5px] overflow-hidden will-change-transform"
       >
         <div
           onPointerDown={(e) => {
@@ -292,7 +292,7 @@ export function BottomSheet({
               aria-label="Paneli kapat"
               className="focus-ring min-h-[44px] min-w-[44px] -mr-2 -mt-1 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 active:scale-[0.95] transition-transform duration-100"
             >
-              <span className="w-8 h-8 rounded-full bg-[var(--bg-well)] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-full bg-[var(--bg-well)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-center justify-center">
                 <X className="w-[17px] h-[17px]" strokeWidth={2.1} aria-hidden="true" />
               </span>
             </button>

@@ -29,15 +29,15 @@ export function Button({
   const isDisabled = disabled || loading;
 
   const base =
-    'focus-ring inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap shrink-0 rounded-[16px] cursor-pointer disabled:cursor-not-allowed select-none';
+    'focus-ring inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed select-none';
 
   const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
-    primary: 'btn-primary-ios font-display tracking-[-0.01em]',
-    secondary: 'btn-secondary-ios disabled:opacity-45',
+    primary: 'jelly-primary font-display tracking-[-0.01em] rounded-full',
+    secondary: 'btn-secondary-ios rounded-full disabled:opacity-45',
     ghost:
-      'pressable bg-transparent text-[var(--accent)] hover:bg-[var(--accent-soft)] disabled:opacity-45',
+      'pressable bg-transparent text-[var(--accent)] hover:bg-[var(--accent-soft)] rounded-full disabled:opacity-45',
     danger:
-      'pressable bg-[var(--color-error-soft)] text-[var(--color-error)] disabled:opacity-45',
+      'jelly-danger pressable rounded-full disabled:opacity-45',
   };
 
   const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
